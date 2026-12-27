@@ -45,6 +45,19 @@ npm run dev        # http://127.0.0.1:5173, /api diteruskan ke 127.0.0.1:8787
 
 Build produksi: `npm run build`, lalu `npm run preview` untuk pratinjau di `http://127.0.0.1:4173`. API key SubQ diisi di tab Pengaturan aplikasi.
 
+Setelah `npm run build`, backend menyajikan `frontend/dist` di `/`, jadi satu origin sudah cukup untuk app dan API.
+
+## Publish di boxd
+
+Mesin deep-reef memakai proxy boxd untuk port 8787:
+
+```bash
+boxd machine proxy new subq --port 8787     # https://subq.deep-reef.boxd.sh
+boxd machine proxy set-auth subq --auth on  # opsional: wajib sign-in boxd
+```
+
+Backend harus bind ke `0.0.0.0` supaya proxy bisa menjangkaunya: `./run.sh 0.0.0.0 8787`.
+
 ## Biaya dan penyimpanan data
 
 Biaya dihitung dari `usage` API SubQ Savant: input $0,05 per 1 juta token, cached input $0,005 per 1 juta token, output $0,25 per 1 juta token. Reasoning token dibayar sebagai output.

@@ -12,6 +12,7 @@ Lokasi development saat ini: `/home/boxd/subq-research/backend` di server boxd d
 - Parameter SubQ yang dipakai: `temperature` tidak dikirim (SubQ selalu 1), `reasoning_effort` hanya `low`, `high`, atau `max`, `max_tokens` (bukan `max_completion_tokens`), dan `stream_options.include_usage = true` saat streaming.
 - Verifikasi kutipan: untuk output JSON terstruktur, setiap `claims[].quote` dicek substring-nya terhadap korpus (case/whitespace-insensitive, elipsis `...` didukung). Nilai `page` dirapikan ke nomor/rentang halaman saja dan akhiran `halaman N` di `source` dibuang, supaya artefak output model tidak ikut tersimpan.
 - Biaya dihitung dari `usage` dengan harga SubQ Savant: input $0,05 per 1 juta token, cached input $0,005 per 1 juta token, output $0,25 per 1 juta token.
+- Kalau `frontend/dist` ada, backend menyajikan file statis itu di `/` (mount paling akhir, setelah semua route `/api`). Path bisa diubah lewat env `SUBQ_RESEARCH_FRONTEND_DIST`.
 
 ## Struktur
 

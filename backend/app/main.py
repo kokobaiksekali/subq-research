@@ -13,6 +13,7 @@ import httpx
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import citations as citations_mod
 from . import config, corpus as corpus_mod, db, pdf as pdf_mod, subq
@@ -845,3 +846,8 @@ async def chat(session_id: str, body: ChatRequest, request: Request):
             "Connection": "keep-alive",
         },
     )
+
+
+# Harus paling akhir: semua route /api di atas sudah terdaftar lebih dulu.
+if config.FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")

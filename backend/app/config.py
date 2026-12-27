@@ -34,6 +34,11 @@ DEFAULT_REASONING_EFFORT = os.environ.get("SUBQ_DEFAULT_REASONING_EFFORT", "high
 DATA_DIR = Path(os.environ.get("SUBQ_RESEARCH_DATA_DIR", BASE_DIR / "data"))
 DB_PATH = DATA_DIR / "research.db"
 
+# Build frontend yang ikut disajikan backend kalau ada (npm run build di frontend/).
+FRONTEND_DIST = Path(
+    os.environ.get("SUBQ_RESEARCH_FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist")
+)
+
 # Harga resmi SubQ Savant (per 1M token), docs.subq.ai/using-the-api/models
 PRICE_INPUT_PER_M = 0.05
 PRICE_CACHED_INPUT_PER_M = 0.005
