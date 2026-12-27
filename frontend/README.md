@@ -1,0 +1,16 @@
+# Frontend
+
+Status: **belum ada kode**. Folder ini disiapkan untuk PWA / web app riset SubQ Savant.
+
+Rencana teknis:
+
+- PWA mobile-first dengan Vite + TypeScript; framework UI belum diputuskan (Svelte 5 atau React 19).
+- Storage lokal: Dexie / IndexedDB untuk korpus, sesi, pesan, dan sitasi; `pdfjs-dist` di Web Worker untuk ekstraksi PDF + penanda halaman.
+- Semua panggilan API lewat backend di `/api/...` (lihat [backend/README.md](../backend/README.md)).
+- API key SubQ diinput pengguna di UI dan dikirim per-request lewat header `X-SubQ-Api-Key`; backend tidak menyimpannya.
+- Default backend saat development: `http://127.0.0.1:8787`.
+
+Aturan UI:
+
+- Sebelum mengerjakan UI, baca `AGENTS.md` lalu `.agents/skills/antislop/SKILL.md` (anti-slop v4.1.9).
+- `DESIGN.md` belum ada. UI yang dibuat tanpa arah desain dari pengguna harus dilabeli "draft without direction".

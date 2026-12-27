@@ -1,7 +1,13 @@
+# secrets & runtime
 .env
-.venv/
-data/
+*.log
+
+# python
 __pycache__/
 *.pyc
+.venv/
 .pytest_cache/
-*.log
+
+# frontend
+node_modules/
+dist/
