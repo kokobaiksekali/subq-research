@@ -1,8 +1,4 @@
-"""Konfigurasi backend SubQ Research.
-
-Nilai dibaca dari environment variable, dengan fallback ke file .env
-di root backend. API key TIDAK pernah di-log.
-"""
+"""Konfigurasi backend SubQ Research (env + fallback .env; API key tidak pernah di-log)."""
 
 from __future__ import annotations
 
@@ -13,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_dotenv(path: Path) -> None:
-    """Loader .env sederhana (tanpa dependency tambahan)."""
+    """Loader .env minimal tanpa dependency."""
     if not path.is_file():
         return
     for raw_line in path.read_text(encoding="utf-8").splitlines():
@@ -43,8 +39,7 @@ PRICE_INPUT_PER_M = 0.05
 PRICE_CACHED_INPUT_PER_M = 0.005
 PRICE_OUTPUT_PER_M = 0.25
 
-# Batas aman untuk meneruskan stream ke klien.
 HTTP_CONNECT_TIMEOUT = 30.0
 HTTP_WRITE_TIMEOUT = 30.0
-# read timeout None: request panjang (TTFT bisa 10-45 detik) tidak boleh diputus.
+# read timeout None: TTFT SubQ bisa 10-45 detik, jangan diputus.
 HTTP_READ_TIMEOUT = None

@@ -1,35 +1,10 @@
-"""Backend API SubQ Research.
-
-Ringkasan endpoint:
-- GET  /api/health
-- GET  /api/models                          (proxy GET /v1/models SubQ)
-- POST /api/projects
-- GET  /api/projects
-- GET  /api/projects/{project_id}
-- PATCH /api/projects/{project_id}
-- DELETE /api/projects/{project_id}
-- POST /api/projects/{project_id}/documents        (multipart file)
-- POST /api/projects/{project_id}/documents/text   (JSON {filename, text})
-- GET  /api/projects/{project_id}/documents
-- GET  /api/projects/{project_id}/documents/{doc_id}
-- DELETE /api/projects/{project_id}/documents/{doc_id}
-- GET  /api/projects/{project_id}/corpus
-- POST /api/projects/{project_id}/sessions
-- GET  /api/projects/{project_id}/sessions
-- GET  /api/projects/{project_id}/usage
-- GET  /api/sessions/{session_id}
-- GET  /api/sessions/{session_id}/messages
-- DELETE /api/sessions/{session_id}
-- POST /api/sessions/{session_id}/chat       (SSE stream atau JSON)
-- GET  /api/sessions/{session_id}/usage
-- GET  /api/sessions/{session_id}/export
-"""
+"""Backend API SubQ Research (FastAPI + SQLite)."""
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
+import os
 import re
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
@@ -50,7 +25,7 @@ from .schemas import (
     TextDocumentCreate,
 )
 
-MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MB
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 _PAGE_MARKER_RE = re.compile(r"^\[page \d+\]$", re.MULTILINE)
 
 RESEARCH_RESPONSE_FORMAT: dict[str, Any] = {
@@ -124,11 +99,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# ---------------------------------------------------------------------------
-# Helper
-# ---------------------------------------------------------------------------
 
 
 def _get_project_or_404(conn, project_id: str):
@@ -261,8 +231,9 @@ def _save_assistant_message(
     return mid, verified
 
 
-def _build_messages(conn, project, session, question: str, include_history: bool) -> list[dict]:
-    corpus_prefix = corpus_mod.build_corpus_prefix(conn, project["id"])
+def _build_messages(
+    conn, project, session, question: str, include_history: bool, corpus_prefix: str
+) -> list[dict]:
     system_content = corpus_mod.build_system_message(
         project["system_prompt"], corpus_prefix
     )
@@ -277,8 +248,7 @@ def _build_messages(conn, project, session, question: str, include_history: bool
         ).fetchall()
         for row in rows:
             item: dict[str, Any] = {"role": row["role"], "content": row["content"]}
-            # SubQ: reasoning assistant (string terenkripsi "rt1....") wajib
-            # dikirim balik apa adanya agar model meneruskan penalarannya.
+            # SubQ: kirim balik string reasoning "rt1..." apa adanya agar penalaran berlanjut.
             if row["role"] == "assistant" and row["reasoning"]:
                 item["reasoning"] = row["reasoning"]
             messages.append(item)
@@ -301,8 +271,7 @@ def _build_payload(project, session, body: ChatRequest, messages: list[dict]) ->
         },
         "reasoning_effort": effort,
     }
-    # PENTING: jangan pernah mengirim temperature selain 1, dan jangan
-    # reasoning_effort="none" (keduanya ditolak SubQ dengan 400).
+    # SubQ menolak temperature selain 1 dan reasoning_effort="none" dengan 400.
     if body.max_tokens is not None:
         payload["max_tokens"] = body.max_tokens
     if body.structured:
@@ -313,9 +282,7 @@ def _build_payload(project, session, body: ChatRequest, messages: list[dict]) ->
     return payload
 
 
-# ---------------------------------------------------------------------------
 # Health & models
-# ---------------------------------------------------------------------------
 
 
 @app.get("/api/health")
@@ -326,9 +293,7 @@ def health() -> dict[str, Any]:
         "version": config.APP_VERSION,
         "default_model": config.DEFAULT_MODEL,
         "default_reasoning_effort": config.DEFAULT_REASONING_EFFORT,
-        "env_api_key_configured": bool(
-            __import__("os").environ.get("SUBQ_API_KEY", "").strip()
-        ),
+        "env_api_key_configured": bool(os.environ.get("SUBQ_API_KEY", "").strip()),
         "db_path": str(config.DB_PATH),
     }
 
@@ -340,9 +305,7 @@ async def list_models(request: Request) -> dict[str, Any]:
     return {"object": "list", "data": models}
 
 
-# ---------------------------------------------------------------------------
 # Projects
-# ---------------------------------------------------------------------------
 
 
 @app.post("/api/projects", status_code=201)
@@ -418,9 +381,7 @@ def delete_project(project_id: str) -> dict[str, Any]:
     return {"deleted": True, "id": project_id}
 
 
-# ---------------------------------------------------------------------------
 # Documents / corpus
-# ---------------------------------------------------------------------------
 
 
 def _count_pages(text: str) -> int:
@@ -567,9 +528,7 @@ def get_corpus(project_id: str, include_text: bool = False) -> dict[str, Any]:
     return out
 
 
-# ---------------------------------------------------------------------------
 # Sessions
-# ---------------------------------------------------------------------------
 
 
 @app.post("/api/projects/{project_id}/sessions", status_code=201)
@@ -709,7 +668,7 @@ def export_session(session_id: str) -> PlainTextResponse:
                     for c in cites:
                         lines.append(
                             f"| {c['claim']} | {c['quote']} | {c['source']} | "
-                            f"{c['page']} | {'ya' if c['verified'] else 'TIDAK'} |"
+                            f"{c['page']} | {'ya' if c['verified'] else 'tidak'} |"
                         )
                     lines.append("")
     return PlainTextResponse(
@@ -717,9 +676,7 @@ def export_session(session_id: str) -> PlainTextResponse:
     )
 
 
-# ---------------------------------------------------------------------------
 # Chat
-# ---------------------------------------------------------------------------
 
 
 async def _stream_subq(
@@ -729,12 +686,7 @@ async def _stream_subq(
     question: str,
     corpus_prefix: str,
 ) -> AsyncIterator[str]:
-    """Teruskan SSE SubQ apa adanya sambil mengakumulasi content/usage.
-
-    Event tambahan sebelum [DONE]:
-        event: meta
-        data: {"message_id": ..., "usage": ..., "citations": [...]}
-    """
+    """Teruskan SSE SubQ apa adanya dan tambahkan event `meta` sebelum [DONE]."""
     client = httpx.AsyncClient(timeout=subq.timeout())
     try:
         try:
@@ -835,7 +787,7 @@ async def chat(session_id: str, body: ChatRequest, request: Request):
         project = _get_project_or_404(conn, session["project_id"])
         corpus_prefix = corpus_mod.build_corpus_prefix(conn, project["id"])
         messages = _build_messages(
-            conn, project, session, body.question, body.include_history
+            conn, project, session, body.question, body.include_history, corpus_prefix
         )
 
     payload = _build_payload(project, session, body, messages)

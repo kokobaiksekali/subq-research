@@ -1,53 +1,49 @@
 # SubQ Research
 
-Monorepo untuk aplikasi riset berbasis **SubQ Savant** (model long-context 4M token dari [Subquadratic](https://subq.ai)).
+Aplikasi riset untuk dokumen panjang berbasis [SubQ Savant](https://subq.ai), model Subquadratic dengan context window 4 juta token. Repo ini berisi backend API dan folder frontend yang belum diisi kode.
 
 Repo: https://github.com/kokobaiksekali/subq-research
 
 ## Struktur
 
-```
-.
-├── backend/     # FastAPI + SQLite: API proyek, korpus, sesi, chat streaming, verifikasi sitasi, hitung biaya
-├── frontend/    # PWA / web app (belum ada kode; lihat frontend/README.md)
-├── .agents/      # Skill anti-slop v4.1.9 (git subtree manual dari miqdadbadjuber/anti-slop)
-└── AGENTS.md    # Konvensi repo + pointer anti-slop
-```
+| Path | Isi |
+|---|---|
+| `backend/` | API FastAPI + SQLite untuk project, korpus dokumen, sesi riset, chat streaming, verifikasi kutipan, dan penghitungan biaya |
+| `frontend/` | Belum ada kode; rencana PWA ada di [frontend/README.md](frontend/README.md) |
+| `.agents/skills/` | Skill anti-slop v4.1.9 dari [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT) dan Ponytail 5.4.0 dari [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) |
+| `AGENTS.md` | Konvensi repo dan pointer skill untuk AI coding agent |
 
-## Backend
+## Menjalankan backend
 
-Lokasi: `backend/`. Dokumentasi lengkap ada di [backend/README.md](backend/README.md).
-
-Ringkas:
-
-- Python 3.12 + FastAPI + SQLite (WAL).
-- API key SubQ tidak disimpan dan tidak di-log: dikirim lewat header `X-SubQ-Api-Key` (fallback env `SUBQ_API_KEY`).
-- Prefix korpus stabil di system message + `prompt_cache_key` per sesi untuk cache hit.
-- Chat mendukung SSE streaming (`stream: true`) atau JSON (`stream: false`).
-- Mode `structured: true` menghasilkan JSON terstruktur; kutipan diverifikasi otomatis ke teks korpus.
-- Biaya dihitung dari `usage` dengan harga resmi SubQ: input $0,05/1M, cached $0,005/1M, output $0,25/1M.
-
-Menjalankan:
+Butuh Python 3.12 dan API key SubQ. Key bisa dikirim per request lewat header `X-SubQ-Api-Key`, atau disimpan sebagai `SUBQ_API_KEY` di `backend/.env` (file ini tidak masuk git).
 
 ```bash
 cd backend
 ./run.sh 127.0.0.1 8787
 ```
 
-Menjalankan test:
+Server berjalan di `http://127.0.0.1:8787`. Port 8000 di deep-reef sudah dipakai service lain.
+
+Test backend:
 
 ```bash
 cd backend
 .venv/bin/python -m pytest -q
 ```
 
-## Frontend
+Daftar endpoint, bentuk body request, contoh `curl`, dan catatan perilaku SubQ ada di [backend/README.md](backend/README.md).
 
-Lihat [frontend/README.md](frontend/README.md). Status: belum ada kode.
+## Biaya dan penyimpanan data
 
-## anti-slop
+Biaya dihitung dari `usage` API SubQ Savant: input $0,05 per 1 juta token, cached input $0,005 per 1 juta token, output $0,25 per 1 juta token. Reasoning token dibayar sebagai output.
 
-Repo ini membawa skill [anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT, versi 4.1.9)
-di `.agents/skills/`. Aturan lengkap ada di `.agents/skills/antislop/SKILL.md`; pointer sesi ada di
-`AGENTS.md`. Skill ini berlaku untuk pekerjaan UI, web, copy, komentar kode, dan pixel clone — tidak
-berlaku untuk logika backend, data, infrastruktur, atau task test-only.
+Korpus dan hasil percakapan disimpan di SQLite lokal `backend/data/research.db`. API key SubQ tidak disimpan dan tidak ditulis ke log.
+
+## Skill untuk agent
+
+Repo membawa dua kumpulan skill di `.agents/skills/`:
+
+- anti-slop v4.1.9: aturan untuk UI, web, copy, komentar kode, dan pixel clone.
+- Ponytail 5.4.0: aturan lazy senior dev, yaitu perubahan terkecil yang utuh tanpa memotong validasi, error handling, keamanan, aksesibilitas, atau test.
+
+Pointer kedua skill ada di `AGENTS.md`.

@@ -1,15 +1,15 @@
 # AGENTS.md
 
-Konvensi repo **SubQ Research** untuk AI coding agent.
+Konvensi repo SubQ Research untuk AI coding agent.
 
 ## Struktur
 
-- `backend/` — FastAPI + SQLite. Entry point `backend/app/main.py`.
+- `backend/`: FastAPI + SQLite. Entry point `backend/app/main.py`.
   - Jalan: `cd backend && ./run.sh 127.0.0.1 8787`
   - Test: `cd backend && .venv/bin/python -m pytest -q`
   - Dokumentasi API: `backend/README.md`
-- `frontend/` — placeholder PWA/web app (belum ada kode). Rencana: `frontend/README.md`.
-- `.agents/skills/` — skill anti-slop v4.1.9 dari https://github.com/miqdadbadjuber/anti-slop (MIT).
+- `frontend/`: placeholder PWA/web app (belum ada kode). Rencana: `frontend/README.md`.
+- `.agents/skills/`: skill anti-slop v4.1.9 dari https://github.com/miqdadbadjuber/anti-slop (MIT) dan Ponytail 5.4.0 dari https://github.com/DietrichGebert/ponytail (MIT).
 
 ## Aturan repo
 
@@ -18,6 +18,12 @@ Konvensi repo **SubQ Research** untuk AI coding agent.
 - Backend memakai parameter SubQ yang benar: `temperature` harus 1 atau dihilangkan, `reasoning_effort` hanya `low`/`high`/`max`, `max_tokens` (bukan `max_completion_tokens`).
 - Bahasa dokumentasi repo: Indonesia.
 - `DESIGN.md` belum ada. Jangan mengarang arah desain untuk frontend tanpa persetujuan pengguna.
+
+## Ponytail (lazy senior dev mode, level full)
+
+Tulis hanya kode yang dibutuhkan tugas. Pilih opsi terkecil yang tetap utuh, tanpa abstraksi, wrapper, opsi, atau kode "untuk nanti" yang tidak diminta. Jangan pernah memotong validasi di trust boundary, error handling yang mencegah kehilangan data, keamanan, aksesibilitas, atau hal yang diminta pengguna. Logika non-trivial yang baru harus punya test atau self-check.
+
+Skill lengkap ada di `.agents/skills/ponytail/SKILL.md`, ditambah `ponytail-audit`, `ponytail-review`, `ponytail-debt`, `ponytail-gain`, `ponytail-task-to-pr`, dan `ponytail-help`.
 
 <!-- antislop:start -->
 ## antislop

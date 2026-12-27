@@ -14,12 +14,7 @@ def normalize(text: str) -> str:
 
 
 def verify_quote(quote: str, corpus_text: str) -> tuple[bool, str]:
-    """Cek apakah `quote` benar-benar ada di teks korpus.
-
-    - Normalisasi spasi & case.
-    - Jika kutipan memakai elipsis ("..." atau "…"), semua segmen
-      harus ditemukan berurutan.
-    """
+    """Cek kutipan ada di korpus (case/whitespace-insensitive; elipsis ... didukung)."""
     q = normalize(quote)
     if not q:
         return False, "kutipan kosong"
@@ -60,10 +55,7 @@ def parse_structured_content(content: str) -> dict[str, Any] | None:
 
 
 def extract_claims(content: str) -> list[dict[str, str]]:
-    """Ambil daftar klaim dari output JSON: answer.claims[].
-
-    Setiap klaim diharapkan punya: claim, quote, source, page.
-    """
+    """Ambil daftar claims[] dari output JSON terstruktur."""
     data = parse_structured_content(content)
     if not data:
         return []

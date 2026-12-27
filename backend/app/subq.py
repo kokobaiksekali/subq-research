@@ -18,11 +18,7 @@ ALLOWED_EFFORTS = ("low", "high", "max")
 
 
 def api_key_from_request(request: Request) -> str:
-    """Ambil API key dari header klien, fallback ke env SUBQ_API_KEY.
-
-    Urutan: X-SubQ-Api-Key -> Authorization: Bearer ... -> env.
-    Key tidak pernah di-log atau dikembalikan di error.
-    """
+    """Ambil API key SubQ: X-SubQ-Api-Key -> Authorization: Bearer -> env SUBQ_API_KEY."""
     key = request.headers.get("x-subq-api-key", "").strip()
     if not key:
         auth = request.headers.get("authorization", "")

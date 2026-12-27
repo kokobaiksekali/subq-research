@@ -1,5 +1,3 @@
-import sqlite3
-
 from app import config, corpus, db
 from app.cost import estimate_tokens
 
