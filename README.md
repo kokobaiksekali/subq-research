@@ -1,6 +1,6 @@
 # SubQ Research
 
-Aplikasi riset untuk dokumen panjang berbasis [SubQ Savant](https://subq.ai), model Subquadratic dengan context window 4 juta token. Repo ini berisi backend API dan folder frontend yang belum diisi kode.
+Aplikasi riset untuk dokumen panjang berbasis [SubQ Savant](https://subq.ai), model Subquadratic dengan context window 4 juta token. Repo ini berisi backend API dan frontend web app.
 
 Repo: https://github.com/kokobaiksekali/subq-research
 
@@ -9,7 +9,7 @@ Repo: https://github.com/kokobaiksekali/subq-research
 | Path | Isi |
 |---|---|
 | `backend/` | API FastAPI + SQLite untuk project, korpus dokumen, sesi riset, chat streaming, verifikasi kutipan, dan penghitungan biaya |
-| `frontend/` | Belum ada kode; rencana PWA ada di [frontend/README.md](frontend/README.md) |
+| `frontend/` | Web app Svelte 5 + Vite: chat streaming, korpus dokumen, sesi, pengaturan, ekspor Markdown. Detail di [frontend/README.md](frontend/README.md) |
 | `.agents/skills/` | Skill anti-slop v4.1.9 dari [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) (MIT) dan Ponytail 5.4.0 dari [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) |
 | `AGENTS.md` | Konvensi repo dan pointer skill untuk AI coding agent |
 
@@ -32,6 +32,18 @@ cd backend
 ```
 
 Daftar endpoint, bentuk body request, contoh `curl`, dan catatan perilaku SubQ ada di [backend/README.md](backend/README.md).
+
+## Menjalankan frontend
+
+Butuh Node 24. Jalankan backend lebih dulu.
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://127.0.0.1:5173, /api diteruskan ke 127.0.0.1:8787
+```
+
+Build produksi: `npm run build`, lalu `npm run preview` untuk pratinjau di `http://127.0.0.1:4173`. API key SubQ diisi di tab Pengaturan aplikasi.
 
 ## Biaya dan penyimpanan data
 

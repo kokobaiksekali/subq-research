@@ -10,7 +10,7 @@ Lokasi development saat ini: `/home/boxd/subq-research/backend` di server boxd d
 - Prefix korpus stabil: system prompt dan seluruh dokumen disusun deterministik (`created_at ASC, id ASC`) dalam satu system message, lalu dikirim dengan `prompt_cache_key = session_id` supaya prompt cache SubQ kena. Cached input dihargai 10 kali lebih murah daripada input biasa.
 - Reasoning assistant dikirim balik apa adanya. SubQ mengembalikan string reasoning terenkripsi (`rt1...`) yang harus ada di turn berikutnya; backend menyimpannya di kolom `messages.reasoning`.
 - Parameter SubQ yang dipakai: `temperature` tidak dikirim (SubQ selalu 1), `reasoning_effort` hanya `low`, `high`, atau `max`, `max_tokens` (bukan `max_completion_tokens`), dan `stream_options.include_usage = true` saat streaming.
-- Verifikasi kutipan: untuk output JSON terstruktur, setiap `claims[].quote` dicek substring-nya terhadap korpus (case/whitespace-insensitive, elipsis `...` didukung).
+- Verifikasi kutipan: untuk output JSON terstruktur, setiap `claims[].quote` dicek substring-nya terhadap korpus (case/whitespace-insensitive, elipsis `...` didukung). Nilai `page` dirapikan ke nomor/rentang halaman saja dan akhiran `halaman N` di `source` dibuang, supaya artefak output model tidak ikut tersimpan.
 - Biaya dihitung dari `usage` dengan harga SubQ Savant: input $0,05 per 1 juta token, cached input $0,005 per 1 juta token, output $0,25 per 1 juta token.
 
 ## Struktur
@@ -27,7 +27,7 @@ backend/
 │  ├─ cost.py        # hitung token dan biaya
 │  ├─ pdf.py         # ekstraksi PDF (pypdf) dengan penanda halaman
 │  └─ schemas.py     # Pydantic request models
-├─ tests/            # 32 unit/integration test (tanpa network)
+├─ tests/            # 35 unit/integration test (tanpa network)
 ├─ data/             # research.db (SQLite, WAL)
 ├─ .env              # API key lokal (chmod 600, tidak masuk git)
 ├─ .env.example
@@ -160,7 +160,7 @@ curl -N -X POST $BASE/api/sessions/<SESSION_ID>/chat \
 ```bash
 cd /home/boxd/subq-research/backend
 .venv/bin/python -m pytest -q
-# 32 passed
+# 35 passed
 ```
 
 Test mencakup perhitungan biaya, ekstraksi dan verifikasi kutipan, penyusunan prefix korpus, ekstraksi teks PDF (termasuk PDF kosong dan byte invalid), API project/dokumen/sesi, chat non-stream dengan sitasi, streaming passthrough (dengan mock transport), dan error upstream tanpa membocorkan API key.

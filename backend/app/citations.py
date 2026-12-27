@@ -7,10 +7,33 @@ import re
 from typing import Any
 
 _WS_RE = re.compile(r"\s+")
+_PAGE_RE = re.compile(
+    r"^\s*(?:halaman|hlm\.?|p\.|page)?\s*(\d{1,4})\s*(?:[-\u2013]\s*(\d{1,4}))?\s*$",
+    re.IGNORECASE,
+)
+_SOURCE_PAGE_SUFFIX_RE = re.compile(
+    r"[,;]?\s*(?:halaman|hlm\.?|p\.|page)\s*\d+\s*$", re.IGNORECASE
+)
 
 
 def normalize(text: str) -> str:
     return _WS_RE.sub(" ", (text or "")).strip().casefold()
+
+
+def sanitize_page(value: str) -> str:
+    """Simpan hanya nomor/rentang halaman; buang artefak output model."""
+    match = _PAGE_RE.match(str(value or ""))
+    if match is None:
+        return ""
+    start, end = match.group(1), match.group(2)
+    return f"{start}-{end}" if end else start
+
+
+def sanitize_source(value: str) -> str:
+    """Buang akhiran 'halaman N' di nama sumber supaya tidak dobel dengan page."""
+    text = _WS_RE.sub(" ", str(value or "")).strip()
+    cleaned = _SOURCE_PAGE_SUFFIX_RE.sub("", text).strip(" ,;")
+    return cleaned or text
 
 
 def verify_quote(quote: str, corpus_text: str) -> tuple[bool, str]:
@@ -70,8 +93,8 @@ def extract_claims(content: str) -> list[dict[str, str]]:
             {
                 "claim": str(item.get("claim") or ""),
                 "quote": str(item.get("quote") or ""),
-                "source": str(item.get("source") or ""),
-                "page": str(item.get("page") or ""),
+                "source": sanitize_source(str(item.get("source") or "")),
+                "page": sanitize_page(str(item.get("page") or "")),
             }
         )
     return out

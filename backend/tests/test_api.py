@@ -102,7 +102,9 @@ def test_document_upload_dedupe_and_corpus(client, project_id):
 
     r = client.get(f"/api/projects/{project_id}/documents")
     body = r.json()
-    assert body["documents"] == 1
+    assert body["document_count"] == 1
+    assert len(body["documents"]) == 1
+    assert body["documents"][0]["filename"] == "paper.md"
     assert body["estimated_tokens"] > 0
 
     r = client.get(f"/api/projects/{project_id}/corpus")

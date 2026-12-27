@@ -486,7 +486,12 @@ def list_documents(project_id: str) -> dict[str, Any]:
         ).fetchall()
         docs = [_doc_meta(r) for r in rows]
         stats = corpus_mod.corpus_stats(conn, project_id)
-    return {"documents": docs, **stats}
+    return {
+        "documents": docs,
+        "document_count": stats["documents"],
+        "chars": stats["chars"],
+        "estimated_tokens": stats["estimated_tokens"],
+    }
 
 
 @app.get("/api/projects/{project_id}/documents/{doc_id}")

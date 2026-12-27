@@ -1,6 +1,8 @@
 from app.citations import (
     extract_claims,
     parse_structured_content,
+    sanitize_page,
+    sanitize_source,
     verify_claims,
     verify_quote,
 )
@@ -62,3 +64,32 @@ def test_extract_claims_and_verify():
     results = verify_claims(claims, CORPUS)
     assert results[0]["verified"] is True
     assert results[1]["verified"] is False
+
+
+def test_sanitize_page_keeps_numbers_only():
+    assert sanitize_page("3") == "3"
+    assert sanitize_page(" halaman 2 ") == "2"
+    assert sanitize_page("hlm. 4") == "4"
+    assert sanitize_page("1-2") == "1-2"
+    assert sanitize_page("، 1 }, { ") == ""
+    assert sanitize_page("insufficient_evidence") == ""
+    assert sanitize_page("page") == ""
+    assert sanitize_page("") == ""
+
+
+def test_sanitize_source_drops_page_suffix():
+    assert sanitize_source("catatan-savant.md, halaman 1") == "catatan-savant.md"
+    assert sanitize_source("laporan.pdf hlm. 12") == "laporan.pdf"
+    assert sanitize_source("a.pdf") == "a.pdf"
+
+
+def test_extract_claims_cleans_page_and_source():
+    content = (
+        '{"answer":"x","claims":['
+        '{"claim":"Skor tinggi","quote":"scores 92.6% on RULER",'
+        '"source":"a.pdf, halaman 3","page":"، 1 }, { "}'
+        '],"insufficient_evidence":false,"open_questions":[]}'
+    )
+    claims = extract_claims(content)
+    assert claims[0]["source"] == "a.pdf"
+    assert claims[0]["page"] == ""
